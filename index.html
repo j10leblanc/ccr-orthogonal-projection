@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCR — PCU orthogonal projections</title>
+<meta name="description" content="Interactive model of orthogonal projection, ternary forcing and frames in Causal Capacity Relativity (Chapters 2, 3, 7, 9 and 29).">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>PCU orthogonal projections</h1>
+  <p class="sub">Causal Capacity Relativity, Chapters 2, 3, 7, 9 and 29. Every write is a state change made at an orthogonal projection \(P_{ij}=\delta_{ij}-n_in_j\).</p>
+  <details class="glossary">
+    <summary>Terms used on this page</summary>
+    <dl>
+      <dt>PCU</dt><dd>Planck capacity unit. The smallest geometry that holds capacity: area \(4\ell_P^2\) on a causal two-surface, ten degrees of freedom (four visible, six latent).</dd>
+      <dt>\(\hat n\)</dt><dd>Line of sight: a unit direction traveling at \(c\). A frame is a choice of \(\hat n\).</dd>
+      <dt>\(P\)</dt><dd>The orthogonal projector \(P_{ij}=\delta_{ij}-n_in_j\). It zeros depth along \(\hat n\) and keeps the plane orthogonal to it.</dd>
+      <dt>\(\rho(\mathbf r_\perp,t)\)</dt><dd>The visible record: the two-surface density written orthogonal to \(\hat n\).</dd>
+      <dt>Write</dt><dd>One state change made at an orthogonal projection. It forces all six latent degrees of freedom of one PCU together onto one value, carries the action \(\hbar\), and is never changed afterwards. A later state is a new write at a later \(t\).</dd>
+      <dt>\(\mathcal A=\{-1,0,+1\}\)</dt><dd>The value set. A PCU is forced onto \(\mathcal A\) or is still unforced (open). Open and "written 0" are different things: an open PCU holds no value; a written 0 is a forced neutral.</dd>
+      <dt>\(R\)</dt><dd>Residual capacity: the count of open (unforced) PCUs in a region. On any fixed set of written units, \(dR/dt\le 0\).</dd>
+      <dt>Past light cone</dt><dd>The set of earlier events that light could have reached you from. A write is visible only there.</dd>
+      <dt>Units</dt><dd>Planck units, \(c=1\). Lengths in \(\ell_P\), times in \(t_P\). One PCU is \(2\ell_P\) on a side; one write step is \(2t_P\) (Ch. 10, \(\sqrt{A_{\mathrm{PCU}}}=2\ell_P\)).</dd>
+    </dl>
+  </details>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="t1" aria-selected="true">1 · The projector</button>
+    <button role="tab" data-tab="t2" aria-selected="false">2 · A series of writes</button>
+    <button role="tab" data-tab="t3" aria-selected="false">3 · Two frames, one set of writes</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ STAGE 1 ============ -->
+<section id="t1" class="stage active" role="tabpanel">
+  <div class="intro">
+    <p>One line of sight \(\hat n\), one spatial vector \(x\). The projector returns \(r_\perp=Px\) (eq. ch2-rperp): the depth \(\hat n\,(\hat n\cdot x)\) is zeroed and the part in the plane stays. Applying \(P\) again changes nothing (\(P^2=P\), eq. ch2-idem). The plane is drawn with its own axes \(e_1,e_2\); with no prior metric but \(\delta_{ij}\), the induced two-metric is \(h_{ab}=\delta_{ab}\) and those axes meet at right angles (eq. ch2-gamma, Ch. 29). Drag the view to rotate it.</p>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <canvas id="c1" class="view3d" aria-label="3D view of the line of sight, the plane orthogonal to it, a vector x and its projection"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--frameA)"></i>\(\hat n\)</span>
+        <span><i class="sw" style="background:var(--ink)"></i>\(x\)</span>
+        <span><i class="sw" style="background:var(--proj)"></i>\(r_\perp=Px\)</span>
+        <span><i class="sw dashed"></i>depth \(\hat n(\hat n\cdot x)\), zeroed</span>
+        <span><i class="sw" style="background:var(--plane)"></i>plane \(\perp\hat n\)</span>
+      </div>
+    </div>
+    <div class="panel controls">
+      <h3>Line of sight \(\hat n\)</h3>
+      <label>polar angle θ <output id="o-th1"></output><input type="range" id="th1" min="0" max="180" step="1" value="50"></label>
+      <label>azimuth φ <output id="o-ph1"></output><input type="range" id="ph1" min="-180" max="180" step="1" value="0"></label>
+      <h3>Vector \(x\) (in \(\ell_P\))</h3>
+      <label>x₁ <output id="o-x1"></output><input type="range" id="x1" min="-5" max="5" step="0.1" value="-1"></label>
+      <label>x₂ <output id="o-x2"></output><input type="range" id="x2" min="-5" max="5" step="0.1" value="3"></label>
+      <label>x₃ <output id="o-x3"></output><input type="range" id="x3" min="-5" max="5" step="0.1" value="4"></label>
+      <div class="row">
+        <button id="applyP">Apply \(P\) again</button>
+        <button id="resetP" class="ghost">Reset</button>
+      </div>
+      <div id="readout1" class="readout"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STAGE 2 ============ -->
+<section id="t2" class="stage" role="tabpanel" hidden>
+  <div class="intro">
+    <p>A patch of one written surface, divided into PCUs of area \(4\ell_P^2\). Every PCU starts open. Each write forces one PCU onto \(\mathcal A\). In auto mode a PCU is written only once an earlier write lies on its past cone, because each new state is set by comparison with earlier writes it can reach (Ch. 2, "Where a write happens"); the rings are those cones growing at \(c\). Finished PCUs never reopen. A finished PCU can take a <em>new</em> write at a later \(t\); that does not change \(R\). New PCUs can be generated at the rim; at a saturated rim they are forced on arrival (Ch. 1, PCU entry).</p>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <canvas id="c2" class="surf" aria-label="Surface of PCUs; open PCUs hollow, forced PCUs filled by value"></canvas>
+      <div class="legend">
+        <span><i class="sw open"></i>open (unforced)</span>
+        <span><i class="sw" style="background:var(--neg)"></i>−1</span>
+        <span><i class="sw" style="background:var(--zero)"></i>0 (forced neutral)</span>
+        <span><i class="sw" style="background:var(--pos)"></i>+1</span>
+        <span><i class="sw ring"></i>past cone of a recent write</span>
+      </div>
+      <div id="banner2" class="banner" hidden></div>
+    </div>
+    <div class="panel controls">
+      <div class="row">
+        <button id="play2">Play</button>
+        <button id="step2">Step (+2 t<sub>P</sub>)</button>
+        <button id="reset2" class="ghost">Reset</button>
+      </div>
+      <label>writes per step (auto) <output id="o-wps"></output><input type="range" id="wps" min="1" max="12" step="1" value="3"></label>
+      <label><input type="checkbox" id="later2"> later writes on finished PCUs (new states along \(t\))</label>
+      <label><input type="checkbox" id="rim2"> generate new PCUs at the rim</label>
+      <label>steps between rim rings <output id="o-rimk"></output><input type="range" id="rimk" min="2" max="20" step="1" value="6"></label>
+      <h3>Clicking a PCU</h3>
+      <div class="row seg" id="clickmode">
+        <button data-m="write" class="on">writes it</button>
+        <button data-m="reopen">tries to reopen it</button>
+      </div>
+      <div class="row seg" id="clickval">
+        <span class="lab">value</span>
+        <button data-v="-1">−1</button><button data-v="0">0</button><button data-v="1">+1</button><button data-v="r" class="on">draw</button>
+      </div>
+      <div id="msg2" class="msg" aria-live="polite"></div>
+      <div id="readout2" class="readout"></div>
+      <canvas id="chart2" class="chart" aria-label="Step chart of open and finished PCU counts over time"></canvas>
+      <p class="note">Which value a PCU takes is drawn at random from \(\mathcal A\) here. The thesis fixes the value set and the admission rule, not this choice. The rim rate is a control, not a thesis value.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STAGE 3 ============ -->
+<section id="t3" class="stage" role="tabpanel" hidden>
+  <div class="intro">
+    <p>One ordered set of writes, two frames. Each frame is a line of sight \(\hat n\) with an observer \(L=24\,\ell_P\) out along it. Each projects the <em>same</em> writes along its own \(\hat n\) onto its own \(\rho(\mathbf r_\perp,t)\), and a write appears there only once it is on that observer's past cone. The values agree in both frames; only the surfaces differ (Ch. 2, "Frames"). Pairs of writes that can reach each other arrive in write order in every frame; pairs that cannot may arrive in different orders.</p>
+  </div>
+  <div class="grid3">
+    <div class="panel">
+      <h3>Shared order of writes</h3>
+      <canvas id="c3" class="view3d" aria-label="3D overview of the writes and the two frames"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--frameA)"></i>frame A</span>
+        <span><i class="sw" style="background:var(--frameB)"></i>frame B</span>
+        <span><i class="sw ring"></i>light from a write, radius \(c(t-t_k)\)</span>
+      </div>
+    </div>
+    <div class="panel">
+      <h3><span class="dotA"></span>Frame A: \(\rho_A(\mathbf r_\perp,t)\)</h3>
+      <canvas id="sA" class="surf2" aria-label="Frame A record"></canvas>
+      <h3><span class="dotB"></span>Frame B: \(\rho_B(\mathbf r_\perp,t)\)</h3>
+      <canvas id="sB" class="surf2" aria-label="Frame B record"></canvas>
+    </div>
+    <div class="panel controls">
+      <div class="row">
+        <button id="play3">Play</button>
+        <button id="reset3" class="ghost">t = 0</button>
+        <button id="regen3" class="ghost">New writes</button>
+      </div>
+      <label>time t <output id="o-t3s"></output><input type="range" id="t3s" min="0" max="100" step="0.1" value="0"></label>
+      <h3><span class="dotA"></span>Frame A</h3>
+      <label>θ<sub>A</sub> <output id="o-thA"></output><input type="range" id="thA" min="0" max="180" step="1" value="80"></label>
+      <label>φ<sub>A</sub> <output id="o-phA"></output><input type="range" id="phA" min="-180" max="180" step="1" value="20"></label>
+      <h3><span class="dotB"></span>Frame B</h3>
+      <label>θ<sub>B</sub> <output id="o-thB"></output><input type="range" id="thB" min="0" max="180" step="1" value="40"></label>
+      <label>φ<sub>B</sub> <output id="o-phB"></output><input type="range" id="phB" min="-180" max="180" step="1" value="170"></label>
+      <div id="readout3" class="readout"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>The writes (table view)</h3>
+    <div class="tablewrap"><table id="tbl3"><thead><tr>
+      <th>write k</th><th>t<sub>k</sub> (t<sub>P</sub>)</th><th>value</th><th>arrives at A</th><th>arrives at B</th><th>value seen by A</th><th>value seen by B</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p class="note">Write positions, times and values are a seeded random set (button "New writes" draws another). Observer distance \(L\) is a display choice.</p>
+  </div>
+</section>
+</main>
+
+<div id="tip" class="tip" hidden></div>
+
+<footer>
+  <p>Model of Causal Capacity Relativity (draft CCR60), Chapters 2, 3, 7, 9, 29. Planck units, \(c=1\). No network needed: MathJax 3 (Apache-2.0) is bundled in vendor/ for the equations.</p>
+</footer>
+
+<script>
+  window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]] }, svg: { fontCache: "global" } };
+</script>
+<script async src="vendor/mathjax/tex-svg.js"></script>
+<script src="js/linalg.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
